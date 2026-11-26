@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://api.rss2json.com https://api.allorigins.win; img-src 'self' https: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://api.rss2json.com https://api.allorigins.win https://corsproxy.io; img-src 'self' https: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none';">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
-  <meta name="description" content="Latvijas Ziņas — tīrs, ātrs un drošs Latvijas ziņu lasītājs bez komentāriem, viedokļiem un kara hronikas.">
+  <meta name="description" content="Latvijas Ziņas — tīrs, ātrs un drošs Latvijas ziņu lasītājs (LVportals.lv, LSM.lv, DB.lv) bez komentāriem, viedokļiem un kara hronikas.">
   <title>Latvijas Ziņas</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -715,12 +715,10 @@
   <nav class="chips-container" aria-label="Ziņu avoti">
     <div class="chips-scroll" id="sourceChips">
       <button class="chip active" data-source="all">Visas ziņas</button>
-      <button class="chip" data-source="saved">Saglabātās (<span id="savedCount">0</span>)</button>
+      <button class="chip" data-source="LVportals.lv">LVportals.lv</button>
       <button class="chip" data-source="LSM.lv">LSM.lv</button>
-      <button class="chip" data-source="MK.gov.lv">MK.gov.lv</button>
-      <button class="chip" data-source="Diena.lv">Diena.lv</button>
       <button class="chip" data-source="DB.lv">DB.lv</button>
-      <button class="chip" data-source="Mixnews.lv">Mixnews.lv</button>
+      <button class="chip" data-source="saved">Saglabātās (<span id="savedCount">0</span>)</button>
     </div>
   </nav>
 
@@ -802,13 +800,12 @@
     (function() {
       'use strict';
 
+      // Galvenais avots: LVportals.lv, papildus LSM.lv (Latvija un Ekonomika) un DB.lv
       const FEEDS = [
-        { source: 'LSM.lv', url: 'https://www.lsm.lv/rss/?lang=lv&catid=14' },
-        { source: 'LSM.lv', url: 'https://www.lsm.lv/rss/?lang=lv&catid=20' },
-        { source: 'MK.gov.lv', url: 'https://www.mk.gov.lv/lv/jaunumi/rss' },
-        { source: 'Diena.lv', url: 'https://www.diena.lv/rss/' },
-        { source: 'DB.lv', url: 'https://www.db.lv/rss/' },
-        { source: 'Mixnews.lv', url: 'https://mixnews.lv/lv/feed/' }
+        { source: 'LVportals.lv', url: 'https://lvportals.lv/rss', priority: 1 },
+        { source: 'LSM.lv', url: 'https://www.lsm.lv/rss/?lang=lv&catid=14', priority: 2 },
+        { source: 'LSM.lv', url: 'https://www.lsm.lv/rss/?lang=lv&catid=20', priority: 2 },
+        { source: 'DB.lv', url: 'https://www.db.lv/rss/', priority: 3 }
       ];
 
       const WAR_KEYWORDS = [
@@ -820,13 +817,13 @@
 
       const PAYWALL_KEYWORDS = [
         'abonentiem', 'maksas raksts', 'lasīt ar abonementu',
-        'tikai abonentiem', 'abonē diena', 'diena+', 'db+'
+        'tikai abonentiem', 'db+', 'abonē'
       ];
 
       const OPINION_PATTERNS = [
         '/viedokli/', '/komentari/', '/blogi/', '/blogs/', '/kolonnas/',
         '/redakcijas-viedoklis/', 'viedoklis:', 'komentārs:', 'blogs:',
-        'kolonna:', 'autorSleja', 'autorsleja:'
+        'kolonna:', 'autorsleja', 'viedoklis -'
       ];
 
       const FOREIGN_EXCLUDE = [
@@ -834,10 +831,10 @@
         'sīrij', 'taivān', 'ziemeļkorej'
       ];
 
-      const CACHE_KEY = 'lv_zinas_cache_v4';
-      const SAVED_KEY = 'lv_zinas_saved_v4';
-      const CUSTOM_KW_KEY = 'lv_zinas_kw_v4';
-      const THEME_KEY = 'lv_zinas_theme_v4';
+      const CACHE_KEY = 'lv_zinas_cache_v5';
+      const SAVED_KEY = 'lv_zinas_saved_v5';
+      const CUSTOM_KW_KEY = 'lv_zinas_kw_v5';
+      const THEME_KEY = 'lv_zinas_theme_v5';
       const CACHE_TTL = 5 * 60 * 1000;
 
       let allArticles = [];
@@ -1005,6 +1002,7 @@
           cleanList.push({
             id: item.source + '_' + btoa(encodeURIComponent(link)).slice(0, 24),
             source: item.source,
+            priority: item.priority || 9,
             title: title,
             excerpt: excerpt.slice(0, 220),
             rawContent: item.content || item.description || excerpt,
@@ -1015,7 +1013,12 @@
           });
         }
 
-        cleanList.sort((a, b) => b.timestamp - a.timestamp);
+        // Kārto pēc datuma (jaunākās augšā), bet vienāda laika ietvaros priekšroka LVportals.lv
+        cleanList.sort((a, b) => {
+          if (b.timestamp !== a.timestamp) return b.timestamp - a.timestamp;
+          return a.priority - b.priority;
+        });
+
         updateFilterStatsUI();
         return cleanList;
       }
@@ -1029,41 +1032,60 @@
         document.getElementById('statCustom').textContent = String(stats.custom);
       }
 
+      function parseXmlItems(xmlText, feed) {
+        const xml = new DOMParser().parseFromString(xmlText, 'text/xml');
+        const items = Array.from(xml.querySelectorAll('item, entry'));
+        return items.map(el => {
+          const enc = el.querySelector('enclosure');
+          const linkEl = el.querySelector('link');
+          const linkHref = linkEl ? (linkEl.getAttribute('href') || linkEl.textContent) : '';
+          return {
+            source: feed.source,
+            priority: feed.priority,
+            title: el.querySelector('title')?.textContent || '',
+            link: linkHref || '',
+            description: el.querySelector('description, summary, content')?.textContent || '',
+            pubDate: el.querySelector('pubDate, updated, published')?.textContent || '',
+            thumbnail: enc ? enc.getAttribute('url') : ''
+          };
+        });
+      }
+
       async function fetchFeed(feed) {
-        // Primary: rss2json
+        // 1. Primary: rss2json
         try {
           const apiUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed.url);
           const res = await fetch(apiUrl);
           if (res.ok) {
             const data = await res.json();
-            if (data.status === 'ok' && Array.isArray(data.items)) {
-              return data.items.map(it => ({ ...it, source: feed.source }));
+            if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+              return data.items.map(it => ({ ...it, source: feed.source, priority: feed.priority }));
             }
           }
         } catch (e) {}
 
-        // Fallback: allorigins XML / Atom
+        // 2. Fallback: allorigins
         try {
           const proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(feed.url);
           const res = await fetch(proxyUrl);
           if (res.ok) {
             const data = await res.json();
             if (data && data.contents) {
-              const xml = new DOMParser().parseFromString(data.contents, 'text/xml');
-              const items = Array.from(xml.querySelectorAll('item, entry'));
-              return items.map(el => {
-                const enc = el.querySelector('enclosure');
-                const linkEl = el.querySelector('link');
-                const linkHref = linkEl ? (linkEl.getAttribute('href') || linkEl.textContent) : '';
-                return {
-                  source: feed.source,
-                  title: el.querySelector('title')?.textContent || '',
-                  link: linkHref || '',
-                  description: el.querySelector('description, summary, content')?.textContent || '',
-                  pubDate: el.querySelector('pubDate, updated, published')?.textContent || '',
-                  thumbnail: enc ? enc.getAttribute('url') : ''
-                };
-              });
+              const parsed = parseXmlItems(data.contents, feed);
+              if (parsed.length > 0) return parsed;
+            }
+          }
+        } catch (e) {}
+
+        // 3. Fallback: corsproxy.io
+        try {
+          const cpUrl = 'https://corsproxy.io/?' + encodeURIComponent(feed.url);
+          const res = await fetch(cpUrl);
+          if (res.ok) {
+            const text = await res.text();
+            if (text) {
+              const parsed = parseXmlItems(text, feed);
+              if (parsed.length > 0) return parsed;
             }
           }
         } catch (e) {}

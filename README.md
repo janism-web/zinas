@@ -1,19 +1,17 @@
-# Latvijas Ziņas (GitHub Pages komplekts)
+# Latvijas Ziņas (GitHub Pages komplekts v3)
 
 Viegls, ātrs un drošs Latvijas ziņu agregators, kas darbojas kā statiska tīmekļa lapa (PWA) bez servera puses koda.
 
 ## Ziņu avoti
-- **LSM.lv** (Latvijas Sabiedriskais medijs)
-- **MK.gov.lv** (Ministru kabineta oficiālās ziņas)
-- **Diena.lv**
-- **DB.lv** (Dienas Bizness)
-- **Mixnews.lv**
+- **LVportals.lv** (galvenais avots — likumdošana, valsts pārvaldes lēmumi, oficiālie skaidrojumi)
+- **LSM.lv** (Latvijas Sabiedriskais medijs — ziņas un ekonomika)
+- **DB.lv** (Dienas Bizness — ekonomika un uzņēmējdarbība)
 
 ## Iekļautie faili
-- `index.html` — pilna aplikācija ar Material Design 3 mobilā skata saskarni, kešatmiņu un CSP/XSS aizsardzību.
-- `manifest.json` — PWA konfigurācija, lai lapu varētu pievienot telefona sākuma ekrānam kā lietotni.
-- `icon.svg` — vektora ikona sākuma ekrānam un pārlūka cilnei.
-- `.nojekyll` — tukšs fails, kas norāda GitHub Pages neizmantot Jekyll apstrādi un pasniegt failus uzreiz.
+- `index.html` — pilna aplikācija ar 3 rezerves starpniekserveriem (`rss2json`, `allorigins`, `corsproxy.io`), kešatmiņu un CSP/XSS aizsardzību.
+- `manifest.json` — PWA konfigurācija telefona sākuma ekrānam.
+- `icon.svg` — vektora ikona.
+- `.nojekyll` — GitHub Pages konfigurācijas fails.
 
 ## Publicēšana GitHub Pages
 1. Izpako ZIP arhīvu.

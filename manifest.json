@@ -1,7 +1,7 @@
 {
   "name": "Latvijas Ziņas",
   "short_name": "LV Ziņas",
-  "description": "Tīrs un drošs Latvijas ziņu lasītājs bez komentāriem, viedokļiem un kara hronikas.",
+  "description": "Tīrs un drošs Latvijas ziņu lasītājs (LVportals.lv, LSM.lv, DB.lv) bez komentāriem, viedokļiem un kara hronikas.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b1120",
