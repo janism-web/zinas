@@ -1,0 +1,18 @@
+{
+  "name": "Latvijas Ziņas",
+  "short_name": "LV Ziņas",
+  "description": "Tīrs un drošs Latvijas ziņu lasītājs bez maksas rakstiem, viedokļiem un kara hronikas.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#9e1b34",
+  "lang": "lv",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
