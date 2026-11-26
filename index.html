@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
-  <meta name="description" content="Latvijas Ziņas — tīrs, ātrs un drošs Latvijas ziņu lasītājs bez maksas rakstiem, viedokļiem un kara hronikas.">
+  <meta name="description" content="Latvijas Ziņas — tīrs, ātrs un drošs Latvijas ziņu lasītājs bez komentāriem, viedokļiem un kara hronikas.">
   <title>Latvijas Ziņas</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -717,10 +717,10 @@
       <button class="chip active" data-source="all">Visas ziņas</button>
       <button class="chip" data-source="saved">Saglabātās (<span id="savedCount">0</span>)</button>
       <button class="chip" data-source="LSM.lv">LSM.lv</button>
-      <button class="chip" data-source="LA.lv">LA.lv</button>
-      <button class="chip" data-source="NRA.lv">NRA.lv</button>
-      <button class="chip" data-source="Delfi">Delfi</button>
-      <button class="chip" data-source="TVNET">TVNET</button>
+      <button class="chip" data-source="MK.gov.lv">MK.gov.lv</button>
+      <button class="chip" data-source="Diena.lv">Diena.lv</button>
+      <button class="chip" data-source="DB.lv">DB.lv</button>
+      <button class="chip" data-source="Mixnews.lv">Mixnews.lv</button>
     </div>
   </nav>
 
@@ -805,10 +805,10 @@
       const FEEDS = [
         { source: 'LSM.lv', url: 'https://www.lsm.lv/rss/?lang=lv&catid=14' },
         { source: 'LSM.lv', url: 'https://www.lsm.lv/rss/?lang=lv&catid=20' },
-        { source: 'LA.lv', url: 'https://www.la.lv/feed' },
-        { source: 'NRA.lv', url: 'https://nra.lv/rss/' },
-        { source: 'Delfi', url: 'https://www.delfi.lv/rss/?channel=latvija' },
-        { source: 'TVNET', url: 'https://www.tvnet.lv/rss' }
+        { source: 'MK.gov.lv', url: 'https://www.mk.gov.lv/lv/jaunumi/rss' },
+        { source: 'Diena.lv', url: 'https://www.diena.lv/rss/' },
+        { source: 'DB.lv', url: 'https://www.db.lv/rss/' },
+        { source: 'Mixnews.lv', url: 'https://mixnews.lv/lv/feed/' }
       ];
 
       const WAR_KEYWORDS = [
@@ -819,13 +819,14 @@
       ];
 
       const PAYWALL_KEYWORDS = [
-        'delfi+', 'tvnet+', 'abonentiem', 'maksas raksts', 'lasīt ar abonementu',
-        'tikai abonentiem', 'jauns+', 'la+'
+        'abonentiem', 'maksas raksts', 'lasīt ar abonementu',
+        'tikai abonentiem', 'abonē diena', 'diena+', 'db+'
       ];
 
       const OPINION_PATTERNS = [
         '/viedokli/', '/komentari/', '/blogi/', '/blogs/', '/kolonnas/',
-        'viedoklis:', 'komentārs:', 'blogs:', 'kolonna:'
+        '/redakcijas-viedoklis/', 'viedoklis:', 'komentārs:', 'blogs:',
+        'kolonna:', 'autorSleja', 'autorsleja:'
       ];
 
       const FOREIGN_EXCLUDE = [
@@ -833,10 +834,10 @@
         'sīrij', 'taivān', 'ziemeļkorej'
       ];
 
-      const CACHE_KEY = 'lv_zinas_cache_v3';
-      const SAVED_KEY = 'lv_zinas_saved_v3';
-      const CUSTOM_KW_KEY = 'lv_zinas_kw_v3';
-      const THEME_KEY = 'lv_zinas_theme_v3';
+      const CACHE_KEY = 'lv_zinas_cache_v4';
+      const SAVED_KEY = 'lv_zinas_saved_v4';
+      const CUSTOM_KW_KEY = 'lv_zinas_kw_v4';
+      const THEME_KEY = 'lv_zinas_theme_v4';
       const CACHE_TTL = 5 * 60 * 1000;
 
       let allArticles = [];
@@ -987,7 +988,7 @@
             continue;
           }
 
-          if (OPINION_PATTERNS.some(p => lowerLink.includes(p) || normTitle.startsWith(p))) {
+          if (OPINION_PATTERNS.some(p => lowerLink.includes(p.toLowerCase()) || normTitle.startsWith(p.toLowerCase()))) {
             stats.opinion++;
             continue;
           }
@@ -1041,7 +1042,7 @@
           }
         } catch (e) {}
 
-        // Fallback: allorigins XML
+        // Fallback: allorigins XML / Atom
         try {
           const proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(feed.url);
           const res = await fetch(proxyUrl);
@@ -1049,15 +1050,17 @@
             const data = await res.json();
             if (data && data.contents) {
               const xml = new DOMParser().parseFromString(data.contents, 'text/xml');
-              const items = Array.from(xml.querySelectorAll('item'));
+              const items = Array.from(xml.querySelectorAll('item, entry'));
               return items.map(el => {
                 const enc = el.querySelector('enclosure');
+                const linkEl = el.querySelector('link');
+                const linkHref = linkEl ? (linkEl.getAttribute('href') || linkEl.textContent) : '';
                 return {
                   source: feed.source,
                   title: el.querySelector('title')?.textContent || '',
-                  link: el.querySelector('link')?.textContent || '',
-                  description: el.querySelector('description')?.textContent || '',
-                  pubDate: el.querySelector('pubDate')?.textContent || '',
+                  link: linkHref || '',
+                  description: el.querySelector('description, summary, content')?.textContent || '',
+                  pubDate: el.querySelector('pubDate, updated, published')?.textContent || '',
                   thumbnail: enc ? enc.getAttribute('url') : ''
                 };
               });
