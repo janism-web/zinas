@@ -138,7 +138,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 2px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
@@ -233,9 +233,16 @@
 
     /* Chips Bar */
     .chips-container {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
       background-color: var(--surface);
-      border-bottom: 1px solid var(--border);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       width: 100%;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
     }
 
     .chips-scroll {
@@ -245,6 +252,7 @@
       display: flex;
       gap: 8px;
       overflow-x: auto;
+      scroll-padding-inline: 16px;
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
@@ -284,7 +292,7 @@
       max-width: 680px;
       width: 100%;
       margin: 0 auto;
-      padding: 14px 16px calc(80px + env(safe-area-inset-bottom, 0px));
+      padding: 14px 16px calc(88px + env(safe-area-inset-bottom, 0px));
     }
 
     .status-strip {
@@ -1300,6 +1308,7 @@
       }
 
       function toggleBookmark(article) {
+        haptic(12);
         const saved = getSavedArticles();
         const idx = saved.findIndex(s => s.id === article.id);
         if (idx >= 0) saved.splice(idx, 1);
@@ -1307,7 +1316,14 @@
         setSavedArticles(saved);
       }
 
+      function haptic(ms = 10) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch (e) {}
+        }
+      }
+
       function openReader(article) {
+        haptic(10);
         currentArticle = article;
         document.getElementById('readerSource').textContent = article.source;
         document.getElementById('readerTitle').textContent = article.title;
@@ -1331,8 +1347,12 @@
 
         updateReaderBookmarkIcon();
         const dlg = document.getElementById('readerSheet');
-        if (typeof dlg.showModal === 'function' && !dlg.open) dlg.showModal();
-        else dlg.setAttribute('open', '');
+        if (typeof dlg.showModal === 'function' && !dlg.open) {
+          try { history.pushState({ modalId: 'readerSheet' }, ''); } catch (e) {}
+          dlg.showModal();
+        } else {
+          dlg.setAttribute('open', '');
+        }
       }
 
       function updateReaderBookmarkIcon() {
@@ -1345,11 +1365,15 @@
         btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
       }
 
-      function closeReader() {
+      function closeReader(fromPopstate = false) {
         const dlg = document.getElementById('readerSheet');
+        const wasOpen = dlg.open || dlg.hasAttribute('open');
         if (dlg.open && typeof dlg.close === 'function') dlg.close();
         else dlg.removeAttribute('open');
         currentArticle = null;
+        if (wasOpen && !fromPopstate && history.state && history.state.modalId === 'readerSheet') {
+          try { history.back(); } catch (e) {}
+        }
       }
 
       function renderKeywordTags() {
@@ -1454,6 +1478,7 @@
 
       const sourceChips = Array.from(document.querySelectorAll('#sourceChips .chip'));
       function activateSourceChip(chip) {
+        haptic(8);
         sourceChips.forEach(c => {
           const active = c === chip;
           c.classList.toggle('active', active);
@@ -1498,15 +1523,32 @@
       });
 
       const filterModal = document.getElementById('filterModal');
-      document.getElementById('openFilterBtn').addEventListener('click', () => {
-        renderKeywordTags();
-        if (typeof filterModal.showModal === 'function' && !filterModal.open) filterModal.showModal();
-        else filterModal.setAttribute('open', '');
-      });
-
-      document.getElementById('closeFilterBtn').addEventListener('click', () => {
+      function closeFilterDialog(fromPopstate = false) {
+        const wasOpen = filterModal.open || filterModal.hasAttribute('open');
         if (filterModal.open && typeof filterModal.close === 'function') filterModal.close();
         else filterModal.removeAttribute('open');
+        if (wasOpen && !fromPopstate && history.state && history.state.modalId === 'filterModal') {
+          try { history.back(); } catch (e) {}
+        }
+      }
+
+      document.getElementById('openFilterBtn').addEventListener('click', () => {
+        haptic(10);
+        renderKeywordTags();
+        if (typeof filterModal.showModal === 'function' && !filterModal.open) {
+          try { history.pushState({ modalId: 'filterModal' }, ''); } catch (e) {}
+          filterModal.showModal();
+        } else {
+          filterModal.setAttribute('open', '');
+        }
+      });
+
+      document.getElementById('closeFilterBtn').addEventListener('click', () => closeFilterDialog(false));
+
+      window.addEventListener('popstate', () => {
+        const readerDlg = document.getElementById('readerSheet');
+        if (readerDlg && (readerDlg.open || readerDlg.hasAttribute('open'))) closeReader(true);
+        if (filterModal && (filterModal.open || filterModal.hasAttribute('open'))) closeFilterDialog(true);
       });
 
       filterModal.addEventListener('click', (e) => {
