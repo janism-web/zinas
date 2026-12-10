@@ -2,15 +2,28 @@
 <html lang="lv">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://api.rss2json.com https://api.allorigins.win https://corsproxy.io; img-src 'self' https: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none';">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://api.rss2json.com https://api.allorigins.win https://corsproxy.io; img-src 'self' https: data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none';">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="LV Ziņas">
   <meta name="description" content="Latvijas Ziņas — tīrs, ātrs un drošs Latvijas ziņu lasītājs (LVportals.lv, LSM.lv, DB.lv) bez komentāriem, viedokļiem un kara hronikas.">
+
+  <!-- Open Graph / Sociālo tīklu priekšskatījums -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="lv_LV">
+  <meta property="og:title" content="Latvijas Ziņas — LVportals.lv, LSM.lv, DB.lv">
+  <meta property="og:description" content="Tīrs un drošs Latvijas ziņu lasītājs bez komentāriem, viedokļiem un kara hronikas.">
+  <meta property="og:image" content="icon.svg">
+
   <title>Latvijas Ziņas</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=latin,latin-ext" rel="stylesheet">
@@ -66,6 +79,15 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Skaidrs tastatūras fokuss visiem interaktīvajiem elementiem */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    article:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
     /* Header */
     .app-header {
       position: sticky;
@@ -74,6 +96,7 @@
       background-color: var(--surface);
       border-bottom: 1px solid var(--border);
       width: 100%;
+      padding-top: env(safe-area-inset-top, 0px);
     }
 
     .header-inner {
@@ -134,9 +157,16 @@
       transition: background-color 0.15s;
     }
 
-    .icon-btn:hover, .icon-btn:focus-visible {
+    .icon-btn:hover {
       background-color: var(--surface-variant);
-      outline: none;
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
     }
 
     .badge {
@@ -186,11 +216,6 @@
       font-size: 15px;
     }
 
-    .search-input:focus {
-      outline: 2px solid var(--primary);
-      border-color: transparent;
-    }
-
     .clear-search {
       position: absolute;
       right: 4px;
@@ -203,6 +228,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 18px;
     }
 
     /* Chips Bar */
@@ -258,7 +284,7 @@
       max-width: 680px;
       width: 100%;
       margin: 0 auto;
-      padding: 14px 16px 80px;
+      padding: 14px 16px calc(80px + env(safe-area-inset-bottom, 0px));
     }
 
     .status-strip {
@@ -290,6 +316,10 @@
       width: 100%;
       max-width: 100%;
       overflow: hidden;
+    }
+
+    .card:hover {
+      border-color: var(--primary);
     }
 
     .card:active {
@@ -417,27 +447,36 @@
       100% { background-position: -200% 0; }
     }
 
-    /* Fullscreen Reader Sheet */
-    .sheet-overlay {
+    /* Native <dialog>: Fullscreen Reader Sheet */
+    dialog.reader-dialog {
       position: fixed;
       inset: 0;
-      z-index: 50;
+      margin: 0;
+      padding: 0;
+      border: none;
       background-color: var(--bg);
-      display: none;
-      flex-direction: column;
+      color: var(--text);
       width: 100%;
       max-width: 100vw;
-      overflow-x: hidden;
+      height: 100%;
+      max-height: 100dvh;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
     }
 
-    .sheet-overlay.open {
+    dialog.reader-dialog[open] {
       display: flex;
+    }
+
+    dialog.reader-dialog::backdrop {
+      background-color: rgba(15, 23, 42, 0.65);
     }
 
     .sheet-header {
       background-color: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 8px 16px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -446,6 +485,7 @@
 
     .font-controls {
       display: flex;
+      align-items: center;
       gap: 4px;
     }
 
@@ -524,7 +564,7 @@
     .sheet-footer {
       background-color: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
       flex-shrink: 0;
     }
 
@@ -547,29 +587,32 @@
       cursor: pointer;
     }
 
-    /* Filter Modal */
-    .modal-backdrop {
+    /* Native <dialog>: Filter Bottom Sheet */
+    dialog.filter-dialog {
       position: fixed;
-      inset: 0;
-      z-index: 60;
-      background-color: rgba(15, 23, 42, 0.6);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
+      left: 50%;
+      bottom: 0;
+      top: auto;
+      margin: 0;
+      padding: 0;
+      border: none;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 680px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background-color: var(--surface);
+      color: var(--text);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -4px 24px rgba(15, 23, 42, 0.25);
     }
 
-    .modal-backdrop.open {
-      display: flex;
+    dialog.filter-dialog::backdrop {
+      background-color: rgba(15, 23, 42, 0.6);
     }
 
     .filter-sheet {
-      width: 100%;
-      max-width: 680px;
-      max-height: 85vh;
-      overflow-y: auto;
-      background-color: var(--surface);
-      border-radius: 20px 20px 0 0;
-      padding: 20px 16px 28px;
+      padding: 20px 16px calc(28px + env(safe-area-inset-bottom, 0px));
     }
 
     .filter-header {
@@ -658,7 +701,8 @@
       color: var(--primary);
       font-weight: 700;
       cursor: pointer;
-      padding: 0 2px;
+      padding: 2px 4px;
+      font-size: 15px;
     }
 
     .empty-state {
@@ -678,6 +722,22 @@
       font-weight: 600;
       cursor: pointer;
     }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -689,64 +749,66 @@
         <h1 class="brand-title">Latvijas Ziņas</h1>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" id="toggleSearchBtn" aria-label="Meklēt ziņas" title="Meklēt">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <button type="button" class="icon-btn" id="toggleSearchBtn" aria-label="Meklēt ziņas" aria-expanded="false" aria-controls="searchBar" title="Meklēt">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
-        <button class="icon-btn" id="refreshBtn" aria-label="Atjaunot ziņas" title="Atjaunot">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        <button type="button" class="icon-btn" id="refreshBtn" aria-label="Atjaunot ziņas" title="Atjaunot">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
         </button>
-        <button class="icon-btn" id="openFilterBtn" aria-label="Filtri un statistika" title="Filtri">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-          <span class="badge" id="filteredBadge">0</span>
+        <button type="button" class="icon-btn" id="openFilterBtn" aria-label="Automātiskie filtri un statistika" title="Filtri">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          <span class="badge" id="filteredBadge" aria-live="polite">0</span>
         </button>
-        <button class="icon-btn" id="themeBtn" aria-label="Mainīt krāsu režīmu" title="Tumšais/Gaišais režīms">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Mainīt krāsu režīmu" title="Tumšais/Gaišais režīms">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
       </div>
     </div>
     <div class="search-bar" id="searchBar">
       <div class="search-input-wrap">
+        <label for="searchInput" class="sr-only">Meklēt ziņās</label>
         <input type="search" id="searchInput" class="search-input" maxlength="60" placeholder="Meklēt virsrakstos vai tekstā...">
-        <button class="clear-search" id="clearSearchBtn" aria-label="Notīrīt meklēšanu">&times;</button>
+        <button type="button" class="clear-search" id="clearSearchBtn" aria-label="Notīrīt meklēšanu">&times;</button>
       </div>
     </div>
   </header>
 
   <nav class="chips-container" aria-label="Ziņu avoti">
-    <div class="chips-scroll" id="sourceChips">
-      <button class="chip active" data-source="all">Visas ziņas</button>
-      <button class="chip" data-source="LVportals.lv">LVportals.lv</button>
-      <button class="chip" data-source="LSM.lv">LSM.lv</button>
-      <button class="chip" data-source="DB.lv">DB.lv</button>
-      <button class="chip" data-source="saved">Saglabātās (<span id="savedCount">0</span>)</button>
+    <div class="chips-scroll" id="sourceChips" role="tablist">
+      <button type="button" role="tab" class="chip active" data-source="all" aria-selected="true" tabindex="0">Visas ziņas</button>
+      <button type="button" role="tab" class="chip" data-source="LVportals.lv" aria-selected="false" tabindex="-1">LVportals.lv</button>
+      <button type="button" role="tab" class="chip" data-source="LSM.lv" aria-selected="false" tabindex="-1">LSM.lv</button>
+      <button type="button" role="tab" class="chip" data-source="DB.lv" aria-selected="false" tabindex="-1">DB.lv</button>
+      <button type="button" role="tab" class="chip" data-source="saved" aria-selected="false" tabindex="-1">Saglabātās (<span id="savedCount" aria-live="polite">0</span>)</button>
     </div>
   </nav>
 
-  <main class="main-container">
-    <div class="status-strip">
+  <main class="main-container" id="newsPanel" role="tabpanel">
+    <div class="status-strip" aria-live="polite">
       <span id="statusText">Ielādē ziņas...</span>
       <span id="cacheStatus"></span>
     </div>
-    <div class="news-list" id="newsList"></div>
+    <div class="news-list" id="newsList" aria-busy="true"></div>
   </main>
 
-  <!-- Fullscreen Reader Sheet -->
-  <div class="sheet-overlay" id="readerSheet" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+  <!-- Native <dialog>: Fullscreen Reader Sheet -->
+  <dialog class="reader-dialog" id="readerSheet" aria-labelledby="readerTitle">
     <div class="sheet-header">
       <span class="source-tag" id="readerSource">AVOTS</span>
-      <div class="font-controls">
-        <button class="font-btn" id="fontDecBtn" aria-label="Samazināt tekstu">A-</button>
-        <button class="font-btn" id="fontIncBtn" aria-label="Palielināt tekstu">A+</button>
-        <button class="icon-btn" id="readerBookmarkBtn" aria-label="Saglabāt rakstu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+      <div class="font-controls" role="group" aria-label="Teksta izmērs">
+        <button type="button" class="font-btn" id="fontDecBtn" aria-label="Samazināt teksta izmēru">A-</button>
+        <button type="button" class="font-btn" id="fontIncBtn" aria-label="Palielināt teksta izmēru">A+</button>
+        <button type="button" class="icon-btn" id="readerBookmarkBtn" aria-label="Saglabāt rakstu" aria-pressed="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
         </button>
+        <button type="button" class="icon-btn" id="closeReaderTopBtn" aria-label="Aizvērt rakstu">✕</button>
       </div>
     </div>
     <div class="sheet-scroll">
       <article class="reader-container">
         <h2 class="reader-title" id="readerTitle"></h2>
         <div class="reader-meta" id="readerMeta"></div>
-        <img class="reader-img" id="readerImg" alt="" style="display:none;">
+        <img class="reader-img" id="readerImg" alt="" hidden>
         <div class="reader-content" id="readerContent"></div>
         <a class="reader-ext-link" id="readerExtLink" href="#" target="_blank" rel="noopener noreferrer">
           Lasīt pilnu rakstu portālā &nearr;
@@ -754,20 +816,20 @@
       </article>
     </div>
     <div class="sheet-footer">
-      <button class="back-thumb-btn" id="closeReaderBtn">
+      <button type="button" class="back-thumb-btn" id="closeReaderBtn">
         &larr; Atpakaļ uz ziņām
       </button>
     </div>
-  </div>
+  </dialog>
 
-  <!-- Filter & Stats Modal -->
-  <div class="modal-backdrop" id="filterModal" role="dialog" aria-modal="true">
+  <!-- Native <dialog>: Filter & Stats Modal -->
+  <dialog class="filter-dialog" id="filterModal" aria-labelledby="filterModalTitle">
     <div class="filter-sheet">
       <div class="filter-header">
-        <h2>Automātiskie filtri</h2>
-        <button class="icon-btn" id="closeFilterBtn" aria-label="Aizvērt">&times;</button>
+        <h2 id="filterModalTitle">Automātiskie filtri</h2>
+        <button type="button" class="icon-btn" id="closeFilterBtn" aria-label="Aizvērt filtru logu">&times;</button>
       </div>
-      <div class="stat-grid">
+      <div class="stat-grid" aria-live="polite">
         <div class="stat-box">
           <div class="stat-num" id="statWar">0</div>
           <div class="stat-desc">Ukraina / karš</div>
@@ -785,22 +847,27 @@
           <div class="stat-desc">Mani vārdi / ārzemes</div>
         </div>
       </div>
-      <p style="font-size:13px; color:var(--text-muted); margin:0 0 10px;">
+      <label for="kwInput" style="display:block; font-size:13px; color:var(--text-muted); margin:0 0 10px;">
         Pievieno savus bloķējamos vārdus (piem., <em>horoskopi</em>, <em>šovs</em>):
-      </p>
+      </label>
       <form class="kw-form" id="kwForm">
         <input type="text" class="kw-input" id="kwInput" maxlength="40" placeholder="Ievadi vārdu...">
         <button type="submit" class="kw-add-btn">Pievienot</button>
       </form>
       <div class="kw-tags" id="kwTags"></div>
     </div>
-  </div>
+  </dialog>
 
   <script>
     (function() {
       'use strict';
 
-      // Galvenais avots: LVportals.lv, papildus LSM.lv (Latvija un Ekonomika) un DB.lv
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
       const FEEDS = [
         { source: 'LVportals.lv', url: 'https://lvportals.lv/rss', priority: 1 },
         { source: 'LSM.lv', url: 'https://www.lsm.lv/rss/?lang=lv&catid=14', priority: 2 },
@@ -843,15 +910,12 @@
       let currentArticle = null;
       let stats = { war: 0, paywall: 0, opinion: 0, custom: 0 };
 
-      // Security: HTTPS-only URL sanitizer
       function sanitizeUrl(rawUrl) {
         if (!rawUrl || typeof rawUrl !== 'string') return '';
         try {
           const trimmed = rawUrl.trim();
           const parsed = new URL(trimmed);
-          if (parsed.protocol === 'https:') {
-            return parsed.href;
-          }
+          if (parsed.protocol === 'https:') return parsed.href;
           if (parsed.protocol === 'http:') {
             parsed.protocol = 'https:';
             return parsed.href;
@@ -862,14 +926,12 @@
         }
       }
 
-      // Security: Strip all HTML to plain text
       function stripHtml(html) {
         if (!html || typeof html !== 'string') return '';
         const doc = new DOMParser().parseFromString(html, 'text/html');
         return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
       }
 
-      // Security: Strict allowlist HTML sanitizer for reader view
       function sanitizeReaderHtml(html) {
         if (!html || typeof html !== 'string') return document.createDocumentFragment();
         const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -896,7 +958,6 @@
         return fragment;
       }
 
-      // Security: Validate localStorage schema
       function validateArticleSchema(item) {
         if (!item || typeof item !== 'object') return false;
         return typeof item.id === 'string' &&
@@ -975,25 +1036,10 @@
           const combined = (title + ' ' + excerpt).toLowerCase();
           const lowerLink = link.toLowerCase();
 
-          if (WAR_KEYWORDS.some(k => combined.includes(k))) {
-            stats.war++;
-            continue;
-          }
-
-          if (PAYWALL_KEYWORDS.some(k => combined.includes(k)) || lowerLink.includes('/plus/')) {
-            stats.paywall++;
-            continue;
-          }
-
-          if (OPINION_PATTERNS.some(p => lowerLink.includes(p.toLowerCase()) || normTitle.startsWith(p.toLowerCase()))) {
-            stats.opinion++;
-            continue;
-          }
-
-          if (FOREIGN_EXCLUDE.some(k => combined.includes(k)) || customKws.some(k => combined.includes(k))) {
-            stats.custom++;
-            continue;
-          }
+          if (WAR_KEYWORDS.some(k => combined.includes(k))) { stats.war++; continue; }
+          if (PAYWALL_KEYWORDS.some(k => combined.includes(k)) || lowerLink.includes('/plus/')) { stats.paywall++; continue; }
+          if (OPINION_PATTERNS.some(p => lowerLink.includes(p.toLowerCase()) || normTitle.startsWith(p.toLowerCase()))) { stats.opinion++; continue; }
+          if (FOREIGN_EXCLUDE.some(k => combined.includes(k)) || customKws.some(k => combined.includes(k))) { stats.custom++; continue; }
 
           let image = '';
           if (item.thumbnail) image = sanitizeUrl(item.thumbnail);
@@ -1013,7 +1059,6 @@
           });
         }
 
-        // Kārto pēc datuma (jaunākās augšā), bet vienāda laika ietvaros priekšroka LVportals.lv
         cleanList.sort((a, b) => {
           if (b.timestamp !== a.timestamp) return b.timestamp - a.timestamp;
           return a.priority - b.priority;
@@ -1051,11 +1096,23 @@
         });
       }
 
+      async function fetchWithTimeout(url, ms = 7000) {
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), ms);
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(tid);
+          return res;
+        } catch (e) {
+          clearTimeout(tid);
+          throw e;
+        }
+      }
+
       async function fetchFeed(feed) {
-        // 1. Primary: rss2json
         try {
           const apiUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed.url);
-          const res = await fetch(apiUrl);
+          const res = await fetchWithTimeout(apiUrl);
           if (res.ok) {
             const data = await res.json();
             if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
@@ -1064,10 +1121,9 @@
           }
         } catch (e) {}
 
-        // 2. Fallback: allorigins
         try {
           const proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(feed.url);
-          const res = await fetch(proxyUrl);
+          const res = await fetchWithTimeout(proxyUrl);
           if (res.ok) {
             const data = await res.json();
             if (data && data.contents) {
@@ -1077,10 +1133,9 @@
           }
         } catch (e) {}
 
-        // 3. Fallback: corsproxy.io
         try {
           const cpUrl = 'https://corsproxy.io/?' + encodeURIComponent(feed.url);
-          const res = await fetch(cpUrl);
+          const res = await fetchWithTimeout(cpUrl);
           if (res.ok) {
             const text = await res.text();
             if (text) {
@@ -1095,10 +1150,12 @@
 
       function renderSkeletons() {
         const list = document.getElementById('newsList');
+        list.setAttribute('aria-busy', 'true');
         list.innerHTML = '';
         for (let i = 0; i < 5; i++) {
           const card = document.createElement('div');
           card.className = 'skeleton-card';
+          card.setAttribute('aria-hidden', 'true');
           card.innerHTML = '<div class="skel" style="width:70px;height:18px;margin-bottom:10px;"></div>' +
                            '<div class="skel" style="width:95%;height:20px;margin-bottom:8px;"></div>' +
                            '<div class="skel" style="width:80%;height:16px;"></div>';
@@ -1108,6 +1165,7 @@
 
       function renderArticles() {
         const list = document.getElementById('newsList');
+        list.setAttribute('aria-busy', 'false');
         list.innerHTML = '';
 
         const saved = getSavedArticles();
@@ -1137,6 +1195,7 @@
           empty.appendChild(p);
           if (activeSource !== 'saved') {
             const btn = document.createElement('button');
+            btn.type = 'button';
             btn.className = 'retry-btn';
             btn.textContent = 'Atjaunot plūsmu';
             btn.onclick = () => loadNews(true);
@@ -1148,6 +1207,7 @@
 
         const frag = document.createDocumentFragment();
         sourcePool.forEach(article => {
+          const isSaved = savedIds.has(article.id);
           const card = document.createElement('article');
           card.className = 'card';
           card.tabIndex = 0;
@@ -1202,9 +1262,11 @@
           readLbl.textContent = 'Lasīt pārskatu →';
 
           const bmBtn = document.createElement('button');
-          bmBtn.className = 'bookmark-btn' + (savedIds.has(article.id) ? ' saved' : '');
-          bmBtn.setAttribute('aria-label', 'Saglabāt rakstu');
-          bmBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="' + (savedIds.has(article.id) ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
+          bmBtn.type = 'button';
+          bmBtn.className = 'bookmark-btn' + (isSaved ? ' saved' : '');
+          bmBtn.setAttribute('aria-label', isSaved ? 'Noņemt no saglabātajiem' : 'Saglabāt rakstu');
+          bmBtn.setAttribute('aria-pressed', String(isSaved));
+          bmBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
           bmBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             toggleBookmark(article);
@@ -1220,7 +1282,7 @@
 
           card.addEventListener('click', () => openReader(article));
           card.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
+            if (e.target === card && (e.key === 'Enter' || e.key === ' ')) {
               e.preventDefault();
               openReader(article);
             }
@@ -1235,11 +1297,8 @@
       function toggleBookmark(article) {
         const saved = getSavedArticles();
         const idx = saved.findIndex(s => s.id === article.id);
-        if (idx >= 0) {
-          saved.splice(idx, 1);
-        } else {
-          saved.unshift(article);
-        }
+        if (idx >= 0) saved.splice(idx, 1);
+        else saved.unshift(article);
         setSavedArticles(saved);
       }
 
@@ -1252,9 +1311,10 @@
         const img = document.getElementById('readerImg');
         if (article.image) {
           img.src = article.image;
-          img.style.display = 'block';
+          img.hidden = false;
         } else {
-          img.style.display = 'none';
+          img.removeAttribute('src');
+          img.hidden = true;
         }
 
         const contentEl = document.getElementById('readerContent');
@@ -1265,8 +1325,9 @@
         extLink.href = sanitizeUrl(article.link) || '#';
 
         updateReaderBookmarkIcon();
-        document.getElementById('readerSheet').classList.add('open');
-        document.body.style.overflow = 'hidden';
+        const dlg = document.getElementById('readerSheet');
+        if (typeof dlg.showModal === 'function' && !dlg.open) dlg.showModal();
+        else dlg.setAttribute('open', '');
       }
 
       function updateReaderBookmarkIcon() {
@@ -1274,12 +1335,15 @@
         const isSaved = getSavedArticles().some(s => s.id === currentArticle.id);
         const btn = document.getElementById('readerBookmarkBtn');
         btn.style.color = isSaved ? 'var(--primary)' : 'var(--text)';
-        btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
+        btn.setAttribute('aria-pressed', String(isSaved));
+        btn.setAttribute('aria-label', isSaved ? 'Noņemt no saglabātajiem' : 'Saglabāt rakstu');
+        btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
       }
 
       function closeReader() {
-        document.getElementById('readerSheet').classList.remove('open');
-        document.body.style.overflow = '';
+        const dlg = document.getElementById('readerSheet');
+        if (dlg.open && typeof dlg.close === 'function') dlg.close();
+        else dlg.removeAttribute('open');
         currentArticle = null;
       }
 
@@ -1292,9 +1356,10 @@
           tag.className = 'kw-tag';
           tag.textContent = word;
           const del = document.createElement('button');
+          del.type = 'button';
           del.className = 'kw-del';
           del.textContent = '×';
-          del.setAttribute('aria-label', 'Dzēst ' + word);
+          del.setAttribute('aria-label', 'Dzēst vārdu ' + word);
           del.onclick = () => {
             setCustomKeywords(getCustomKeywords().filter(w => w !== word));
             renderKeywordTags();
@@ -1305,47 +1370,66 @@
         });
       }
 
+      /* Stale-While-Revalidate: vispirms uzreiz parāda kešu, fonā atjauno svaigos datus */
       async function loadNews(forceRefresh = false) {
-        if (!forceRefresh) {
-          try {
-            const cachedRaw = localStorage.getItem(CACHE_KEY);
-            if (cachedRaw) {
-              const cached = JSON.parse(cachedRaw);
-              if (cached && Date.now() - cached.time < CACHE_TTL && Array.isArray(cached.rawItems)) {
-                allArticles = classifyAndFilter(cached.rawItems);
-                document.getElementById('cacheStatus').textContent = 'No kešatmiņas';
-                renderArticles();
-                return;
-              }
+        let hasValidCache = false;
+        let cacheIsFresh = false;
+
+        try {
+          const cachedRaw = localStorage.getItem(CACHE_KEY);
+          if (cachedRaw) {
+            const cached = JSON.parse(cachedRaw);
+            if (cached && Array.isArray(cached.rawItems) && cached.rawItems.length > 0) {
+              allArticles = classifyAndFilter(cached.rawItems);
+              hasValidCache = true;
+              cacheIsFresh = Date.now() - cached.time < CACHE_TTL;
+              document.getElementById('cacheStatus').textContent = cacheIsFresh ? 'No kešatmiņas' : 'Atjauno...';
+              renderArticles();
             }
-          } catch (e) {}
+          }
+        } catch (e) {}
+
+        if (hasValidCache && cacheIsFresh && !forceRefresh) return;
+
+        if (!hasValidCache) {
+          renderSkeletons();
+          document.getElementById('statusText').textContent = 'Atjauno ziņas...';
+          document.getElementById('cacheStatus').textContent = '';
         }
 
-        renderSkeletons();
-        document.getElementById('statusText').textContent = 'Atjauno ziņas...';
-        document.getElementById('cacheStatus').textContent = '';
+        const refreshBtn = document.getElementById('refreshBtn');
+        if (refreshBtn) refreshBtn.classList.add('spinning');
 
-        const results = await Promise.all(FEEDS.map(fetchFeed));
-        const rawItems = results.flat();
+        try {
+          const results = await Promise.all(FEEDS.map(fetchFeed));
+          const rawItems = results.flat();
 
-        if (rawItems.length > 0) {
-          try {
-            localStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), rawItems }));
-          } catch (e) {}
+          if (rawItems.length > 0) {
+            try {
+              localStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), rawItems }));
+            } catch (e) {}
+            allArticles = classifyAndFilter(rawItems);
+            document.getElementById('cacheStatus').textContent = 'Atjaunots ' + new Date().toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' });
+            renderArticles();
+          } else if (!hasValidCache) {
+            allArticles = [];
+            document.getElementById('cacheStatus').textContent = 'Nav savienojuma';
+            renderArticles();
+          } else {
+            document.getElementById('cacheStatus').textContent = 'Saglabātās ziņas';
+          }
+        } finally {
+          if (refreshBtn) refreshBtn.classList.remove('spinning');
         }
-
-        allArticles = classifyAndFilter(rawItems);
-        document.getElementById('cacheStatus').textContent = 'Atjaunots ' + new Date().toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' });
-        renderArticles();
       }
 
       // Event Listeners
-      document.getElementById('toggleSearchBtn').addEventListener('click', () => {
+      const toggleSearchBtn = document.getElementById('toggleSearchBtn');
+      toggleSearchBtn.addEventListener('click', () => {
         const bar = document.getElementById('searchBar');
-        bar.classList.toggle('open');
-        if (bar.classList.contains('open')) {
-          document.getElementById('searchInput').focus();
-        }
+        const isOpen = bar.classList.toggle('open');
+        toggleSearchBtn.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) document.getElementById('searchInput').focus();
       });
 
       document.getElementById('searchInput').addEventListener('input', (e) => {
@@ -1361,16 +1445,33 @@
 
       document.getElementById('refreshBtn').addEventListener('click', () => loadNews(true));
 
-      document.getElementById('sourceChips').addEventListener('click', (e) => {
-        const chip = e.target.closest('.chip');
-        if (!chip) return;
-        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
+      const sourceChips = Array.from(document.querySelectorAll('#sourceChips .chip'));
+      function activateSourceChip(chip) {
+        sourceChips.forEach(c => {
+          const active = c === chip;
+          c.classList.toggle('active', active);
+          c.setAttribute('aria-selected', String(active));
+          c.setAttribute('tabindex', active ? '0' : '-1');
+        });
         activeSource = chip.dataset.source;
         renderArticles();
+      }
+
+      sourceChips.forEach((chip, idx) => {
+        chip.addEventListener('click', () => activateSourceChip(chip));
+        chip.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const dir = e.key === 'ArrowRight' ? 1 : -1;
+            const next = sourceChips[(idx + dir + sourceChips.length) % sourceChips.length];
+            next.focus();
+            activateSourceChip(next);
+          }
+        });
       });
 
       document.getElementById('closeReaderBtn').addEventListener('click', closeReader);
+      document.getElementById('closeReaderTopBtn').addEventListener('click', closeReader);
 
       document.getElementById('readerBookmarkBtn').addEventListener('click', () => {
         if (!currentArticle) return;
@@ -1389,18 +1490,22 @@
         document.documentElement.style.setProperty('--reader-font-size', fontSize + 'px');
       });
 
+      const filterModal = document.getElementById('filterModal');
       document.getElementById('openFilterBtn').addEventListener('click', () => {
         renderKeywordTags();
-        document.getElementById('filterModal').classList.add('open');
+        if (typeof filterModal.showModal === 'function' && !filterModal.open) filterModal.showModal();
+        else filterModal.setAttribute('open', '');
       });
 
       document.getElementById('closeFilterBtn').addEventListener('click', () => {
-        document.getElementById('filterModal').classList.remove('open');
+        if (filterModal.open && typeof filterModal.close === 'function') filterModal.close();
+        else filterModal.removeAttribute('open');
       });
 
-      document.getElementById('filterModal').addEventListener('click', (e) => {
-        if (e.target.id === 'filterModal') {
-          document.getElementById('filterModal').classList.remove('open');
+      filterModal.addEventListener('click', (e) => {
+        if (e.target === filterModal) {
+          if (filterModal.open && typeof filterModal.close === 'function') filterModal.close();
+          else filterModal.removeAttribute('open');
         }
       });
 
@@ -1420,7 +1525,6 @@
         input.value = '';
       });
 
-      // Theme Init
       const savedTheme = localStorage.getItem(THEME_KEY) ||
         (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', savedTheme);
@@ -1431,7 +1535,6 @@
         try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
       });
 
-      // Init
       updateSavedCount();
       loadNews(false);
     })();

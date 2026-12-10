@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#9e1b34"/>
-  <rect y="205" width="512" height="102" fill="#ffffff"/>
+  <defs>
+    <clipPath id="r">
+      <rect width="512" height="512" rx="112"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="205" fill="#9E1B34"/>
+    <rect y="205" width="512" height="102" fill="#FFFFFF"/>
+    <rect y="307" width="512" height="205" fill="#9E1B34"/>
+  </g>
 </svg>
