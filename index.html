@@ -829,22 +829,25 @@
         <h2 id="filterModalTitle">Automātiskie filtri</h2>
         <button type="button" class="icon-btn" id="closeFilterBtn" aria-label="Aizvērt filtru logu">&times;</button>
       </div>
+      <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px;">
+        Paslēpto rakstu skaits pašreizējā ziņu plūsmā:
+      </p>
       <div class="stat-grid" aria-live="polite">
         <div class="stat-box">
+          <div class="stat-num" id="statCustom">0</div>
+          <div class="stat-desc">Paslēpti: mani vārdi (<span id="customKwCount">0</span>)</div>
+        </div>
+        <div class="stat-box">
           <div class="stat-num" id="statWar">0</div>
-          <div class="stat-desc">Ukraina / karš</div>
+          <div class="stat-desc">Paslēpti: Ukraina / karš</div>
         </div>
         <div class="stat-box">
           <div class="stat-num" id="statPaywall">0</div>
-          <div class="stat-desc">Maksas raksti (+)</div>
+          <div class="stat-desc">Paslēpti: maksas (+)</div>
         </div>
         <div class="stat-box">
           <div class="stat-num" id="statOpinion">0</div>
-          <div class="stat-desc">Viedokļi / blogi</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" id="statCustom">0</div>
-          <div class="stat-desc">Mani vārdi / ārzemes</div>
+          <div class="stat-desc">Paslēpti: viedokļi / ārzemes</div>
         </div>
       </div>
       <label for="kwInput" style="display:block; font-size:13px; color:var(--text-muted); margin:0 0 10px;">
@@ -1036,10 +1039,10 @@
           const combined = (title + ' ' + excerpt).toLowerCase();
           const lowerLink = link.toLowerCase();
 
+          if (customKws.some(k => combined.includes(k))) { stats.custom++; continue; }
           if (WAR_KEYWORDS.some(k => combined.includes(k))) { stats.war++; continue; }
           if (PAYWALL_KEYWORDS.some(k => combined.includes(k)) || lowerLink.includes('/plus/')) { stats.paywall++; continue; }
-          if (OPINION_PATTERNS.some(p => lowerLink.includes(p.toLowerCase()) || normTitle.startsWith(p.toLowerCase()))) { stats.opinion++; continue; }
-          if (FOREIGN_EXCLUDE.some(k => combined.includes(k)) || customKws.some(k => combined.includes(k))) { stats.custom++; continue; }
+          if (OPINION_PATTERNS.some(p => lowerLink.includes(p.toLowerCase()) || normTitle.startsWith(p.toLowerCase())) || FOREIGN_EXCLUDE.some(k => combined.includes(k))) { stats.opinion++; continue; }
 
           let image = '';
           if (item.thumbnail) image = sanitizeUrl(item.thumbnail);
@@ -1075,6 +1078,8 @@
         document.getElementById('statPaywall').textContent = String(stats.paywall);
         document.getElementById('statOpinion').textContent = String(stats.opinion);
         document.getElementById('statCustom').textContent = String(stats.custom);
+        const cntEl = document.getElementById('customKwCount');
+        if (cntEl) cntEl.textContent = String(getCustomKeywords().length);
       }
 
       function parseXmlItems(xmlText, feed) {
@@ -1351,6 +1356,8 @@
         const container = document.getElementById('kwTags');
         container.innerHTML = '';
         const words = getCustomKeywords();
+        const cntEl = document.getElementById('customKwCount');
+        if (cntEl) cntEl.textContent = String(words.length);
         words.forEach(word => {
           const tag = document.createElement('span');
           tag.className = 'kw-tag';

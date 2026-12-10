@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lv-zinas-v4';
+const CACHE_NAME = 'lv-zinas-v5';
 const ASSETS = [
   './',
   './index.html',
