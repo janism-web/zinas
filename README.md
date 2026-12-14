@@ -1,16 +1,16 @@
-# Latvijas Ziņas (GitHub Pages komplekts v4)
+# Latvijas Ziņas (GitHub Pages komplekts v7)
 
 Viegls, ātrs un drošs Latvijas ziņu agregators, kas darbojas kā PWA bez servera puses koda.
 
-## Uzlabojumi (v4)
-- **Natīvie `<dialog>` modālie logi:** Raksta lasītājs un automātisko filtru logs pārveidoti par natīviem HTML `<dialog>` elementiem ar iebūvētu `Esc` taustiņa aizvēršanu, klikšķi uz fona (`::backdrop`) un fokusa pārvaldību.
-- **Semantiska cilņu josla (`role="tablist"`):** Ziņu avotu pārslēgšana atbalsta tastatūras bultiņas (`←` / `→`) un ekrānlasītāju statusus (`aria-selected`, `aria-live`).
-- **Tūlītēja ielāde (`Stale-While-Revalidate`):** Kešotās ziņas tiek parādītas uzreiz pie atvēršanas, kamēr fonā bez mirgošanas tiek ielādētas jaunākās RSS ziņas.
-- **Pieejamība un SEO:** Pievienoti Open Graph (`og:*`) meta tagi, `:focus-visible` fokusa rāmji, `aria-label` pogām un Service Worker (`sw.js`) bezsaistes atbalstam.
+## Uzlabojumi (v7 — Solis 2–5)
+- **Solis 2 (MD3 Dizainers):** Material Design 3 krāsu marķieri (`--md-sys-color-primary`, `--md-sys-color-surface-container`, `--md-sys-color-secondary-container`), dinamisks `<meta name="theme-color">` gaišajam/tumšajam režīmam, MD3 kapsulu pogas un interaktīvie *State Layers*.
+- **Solis 3 (UI Audits):** Visi pieskāriena laukumi palielināti līdz `48×48dp` (galvenes ikonas, grāmatzīmes, meklēšanas dzēšana, avotu čipi ar `✓` atzīmi), pievienots *MD3 Snackbar* apstiprinājumiem un peldošā poga **„Uz augšu”**.
+- **Solis 4 (Koda Drošība):** CSS un JS izdalīti atsevišķos failos (`style.css`, `app.js`), kas ļāva izņemt `'unsafe-inline'` no `Content-Security-Policy`; pilnībā novērsta `innerHTML` izmantošana dinamiskajam saturam.
+- **Solis 5 (ZIP Pakotājs):** Gatavs publicēšanai statiskā serverī (piem., GitHub Pages).
 
 ## Iekļautie faili
-- `index.html` — pilna aplikācija ar 3 rezerves starpniekserveriem (`rss2json`, `allorigins`, `corsproxy.io`), Stale-While-Revalidate kešatmiņu un CSP/XSS aizsardzību.
-- `manifest.json` — PWA konfigurācija telefona sākuma ekrānam.
-- `sw.js` — Service Worker kešošanai un bezsaistes darbam.
-- `icon.svg` — vektora ikona.
+- `index.html`, `style.css`, `app.js` — lietotnes struktūra, MD3 dizains un RSS agregatora loģika.
+- `manifest.json` — PWA konfigurācija ar vektora un PNG ikonām.
+- `sw.js` — Service Worker bezsaistes kešošanai (`lv-zinas-v7`).
+- `icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` — ikonas visām ierīcēm.
 - `.nojekyll` — GitHub Pages konfigurācijas fails.
