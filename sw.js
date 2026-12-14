@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lv-zinas-v7';
+const CACHE_NAME = 'lv-zinas-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -6,8 +6,13 @@ const ASSETS = [
   './app.js',
   './manifest.json',
   './icon.svg',
+  './icon-maskable.svg',
+  './icon-monochrome.svg',
   './icon-192.png',
   './icon-512.png',
+  './icon-maskable-512.png',
+  './icon-mono-192.png',
+  './icon-mono-512.png',
   './apple-touch-icon.png'
 ];
 
@@ -35,7 +40,7 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res && res.status === 200) {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
           return res;
         })
